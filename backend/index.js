@@ -31,9 +31,9 @@ const responseLogger = (req, res, next) => {
 
   res.on('finish', () => {
     const duration = Date.now() - start;
-    console.log(
-            `${req.method} ${req.originalUrl} [${timestamp}] ${duration}ms`
-        );
+    // console.log(
+    //         `${req.method} ${req.originalUrl} [${timestamp}] ${duration}ms`
+    //     );
   });
 
   next();
@@ -43,6 +43,4 @@ app.use(responseLogger);
 
 app.use("/api/properties", propertiesRouter);
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}!`);
-});
+app.listen(port);

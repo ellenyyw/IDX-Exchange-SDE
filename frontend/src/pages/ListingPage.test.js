@@ -8,7 +8,7 @@ jest.mock("../api/client", () => ({
     getProperty: jest.fn(),
 }));
 
-jest.mock("./PropertyCard", () => {
+jest.mock("../components/PropertyCard", () => {
     return function MockPropertyCard({ property }) {
         return <div>Property {property.id}</div>;
     };
