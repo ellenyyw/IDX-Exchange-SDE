@@ -17,6 +17,17 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
         baths: ""
     });
 
+    const handleSearch = async (filters) => {
+        setActiveFilters({ ...filters });
+        setSort("default");
+        setCurrentPage(1);
+    };
+
+    const handleSortChange = (sortOrder) => {
+        setSort(sortOrder);
+        setCurrentPage(1);
+    };
+
     const handleChange = (event) => {
         const { name, value } = event.target;
 
@@ -84,7 +95,7 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
 
                 <TextField
                     name="zipcode"
-                    label="ZIP Code"
+                    label="Zipcode"
                     type="text"
                     size="small"
                     value={filters.zipcode}

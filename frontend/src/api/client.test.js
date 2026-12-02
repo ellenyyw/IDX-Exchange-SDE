@@ -1,5 +1,4 @@
-import { render, screen } from '@testing-library/react';
-import { getProperty, getPropertyId } from "./client";
+import { getProperty } from "./client";
 
 beforeEach(() => {
     global.fetch = jest.fn();
