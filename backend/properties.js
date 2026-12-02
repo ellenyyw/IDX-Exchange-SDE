@@ -2,6 +2,15 @@ const pool = require("./db");
 const express = require("express");
 const router = express.Router();
 
+const columns = new Set([
+    "L_SystemPrice",  // price
+    "L_Keyword2",     // beds 
+    "LM_Dec_3",       // baths
+    "LM_Int2_3",      // sqft
+    "LotSizeAcres",
+    "OnMarketDate"
+]);
+
 // helper funciton
 function validateQueryParam(filter, value) {
     if (value === undefined) {
@@ -70,6 +79,35 @@ router.get("/", async (req, res) => {
             
             offset = input.value;
         }
+
+        // Sorting Feature
+        let sortBy;
+        let sortOrder = "ASC";
+
+        if (req.query.sortBy !== undefined) {
+            if (!columns.has(req.query.sortBy)) {
+                return res.status(400).json({
+                    status: "error",
+                    error: "Invalid sorting parameter"
+                });
+            }
+
+            sortBy = req.query.sortBy;
+        }
+
+        if (req.query.sortOrder !== undefined && req.query.sortOrder !== "") {
+            if (req.query.sortOrder.toUpperCase() !== "ASC" && req.query.sortOrder.toUpperCase() !== "DESC") {
+                return res.status(400).json({
+                    status: "error",
+                    error: "sortOrder must be ASC or DESC"
+                });
+            }
+            sortOrder = req.query.sortOrder;
+        }
+
+        const orderClause = sortBy === undefined
+            ? ""
+            : ` ORDER BY ${sortBy} ${sortOrder}`;
 
         const conditions = [];
         const values = [];
@@ -204,7 +242,7 @@ router.get("/", async (req, res) => {
         // find result
         const dataValues = [...values, limit, offset];
         const [items] = await pool.query(
-            "SELECT * FROM rets_property" + whereClause + " LIMIT ? OFFSET ?",
+            "SELECT * FROM rets_property" + whereClause + orderClause + " LIMIT ? OFFSET ?",
             dataValues
         );
 
