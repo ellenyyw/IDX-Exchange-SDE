@@ -4,10 +4,11 @@ import Typography from '@mui/material/Typography';
 import CardActionArea from '@mui/material/CardActionArea';
 import { Link } from "react-router";
 import PropertyImageCarousel from './PropertyImageCarousel';
+import PropTypes from "prop-types";
 
 // let demoErrorUntil;
 
-export default function PropertyCard( {property} ) {
+function PropertyCard( {property} ) {
   const detailPagePath = `/property/${property.L_ListingID}`;
   
   // // Test Error Boundry
@@ -46,3 +47,9 @@ export default function PropertyCard( {property} ) {
     </Card>
   );
 }
+
+PropertyCard.propTypes = {
+  property: PropTypes.object.isRequired,
+};
+
+export default PropertyCard;

@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { getProperty } from "../api/client";
-import PropertyCard from "./PropertyCard";
-import PropertyFilters from "./PropertyFilters"
+import PropertyCard from "../components/PropertyCard";
+import PropertyFilters from "../components/PropertyFilters"
 import Grid from "@mui/material/Grid";
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Pagination from '@mui/material/Pagination';
 import Stack from '@mui/material/Stack';
-import ErrorBoundary from './ErrorBoundary';
+import ErrorBoundary from '../components/ErrorBoundary';
 
 const SORT_PARAMS = {
     default: {},
