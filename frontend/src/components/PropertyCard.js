@@ -6,18 +6,9 @@ import { Link } from "react-router";
 import PropertyImageCarousel from './PropertyImageCarousel';
 import PropTypes from "prop-types";
 
-// let demoErrorUntil;
-
 function PropertyCard( {property} ) {
   const detailPagePath = `/property/${property.L_ListingID}`;
   
-  // // Test Error Boundry
-  // demoErrorUntil ??= Date.now() + 1_000;
-
-  // if (Date.now() < demoErrorUntil) {
-  //     throw new Error("Test render error");
-  // }
-
   return (
     <Card sx={{ maxWidth: 345 }}>
       <PropertyImageCarousel
