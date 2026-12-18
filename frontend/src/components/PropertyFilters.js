@@ -6,16 +6,37 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
 import Button from "@mui/material/Button";
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
-export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
-    const [filters, setFilters] = useState({
-        city: "",
-        zipcode: "", 
-        minPrice: "", 
-        maxPrice: "",
-        beds: "",
-        baths: ""
-    });
+const INITIAL_FILTERS = {
+    city: "",
+    zipcode: "",
+    minPrice: "",
+    maxPrice: "",
+    beds: "",
+    baths: "",
+};
+
+const ROOM_OPTIONS = [1, 2, 3, 4, 5];
+
+const SORT_OPTIONS = [
+    { value: "default", label: "Default" },
+    { value: "price", label: "Price" },
+    { value: "beds", label: "Beds" },
+    { value: "date", label: "Listing Date" },
+    { value: "sqft", label: "Square Footage" },
+];
+
+export default function PropertyFilters( { onSearch, onClear, sort = "default", onSortChange, sortOrder = "ASC", onSortOrderChange } ) {
+    const [filters, setFilters] = useState(INITIAL_FILTERS);
+
+    const handleClear = () => {
+        setFilters(INITIAL_FILTERS);
+        onClear();
+    };
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -26,42 +47,38 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
         }));
     };
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
-
-        const activeFilters = Object.fromEntries(
-            Object.entries(filters).filter(([key, value]) => value !== "")
+    const getActiveFilters = () =>
+        Object.fromEntries(
+            Object.entries(filters).filter(([, value]) => value !== "")
         );
 
-        onSearch(activeFilters);
+    const handleOrderToggle = () => {
+        onSearch(getActiveFilters());
+        onSortOrderChange(sortOrder === "DESC" ? "ASC" : "DESC");
     };
 
-    const handleClear = () => {
-        setFilters({
-            city: "",
-            zipcode: "",
-            minPrice: "",
-            maxPrice: "",
-            beds: "",
-            baths: "",
-        });
-
-        onSearch({});
+    const handleSortSelect = (event) => {
+        onSearch(getActiveFilters());
+        onSortChange(event.target.value);
     };
 
     return (
         <Box
             component="form"
-            onSubmit={handleSubmit}
+            onSubmit={(event) => {
+                event.preventDefault();
+                onSearch(getActiveFilters());
+            }}
             sx={{
                 bgcolor: "background.paper",
-                borderRadius: 2,
+                borderRadius: 2.5,
                 boxShadow: 3,
                 p: { xs: 2, md: 2.5 },
-                "& .MuiOutlinedInput-root": { borderRadius: 2 },
-                "& .MuiButton-root": { borderRadius: 2, textTransform: "none", minHeight: 40 },
+                "& .MuiOutlinedInput-root": { borderRadius: 2.5 },
+                "& .MuiButton-root": { borderRadius: 2.5, textTransform: "none", minHeight: 40 },
             }}
         >
+            {/* Filters */}
             <Box
                 sx={{
                     display: "grid",
@@ -118,9 +135,8 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
                         label="Beds"
                         onChange={handleChange}
                     >
-                        {[1, 2, 3, 4, 5].map((n) => (
-                            <MenuItem key={n} value={n}>{n}</MenuItem>
-                        ))}
+                        <MenuItem value="">Any</MenuItem>
+                        {ROOM_OPTIONS.map((n) => (<MenuItem key={n} value={n}>{n}</MenuItem>))}
                     </Select>
                 </FormControl>
 
@@ -133,16 +149,15 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
                         label="Baths"
                         onChange={handleChange}
                     >
-                        {[1, 2, 3, 4, 5].map((n) => (
-                            <MenuItem key={n} value={n}>{n}</MenuItem>
-                        ))}
+                        <MenuItem value="">Any</MenuItem>
+                        {ROOM_OPTIONS.map((n) => (<MenuItem key={n} value={n}>{n}</MenuItem>))}
                     </Select>
                 </FormControl>
-
             </Box>
 
-            <Box
-                sx={{
+            {/* Sorting */}
+            <Box 
+                sx={{ 
                     display: "flex",
                     flexDirection: { xs: "column", sm: "row" },
                     justifyContent: "space-between",
@@ -153,25 +168,36 @@ export default function PropertyFilters( { onSearch, sort, onSortChange } ) {
                     borderColor: "divider",
                 }}
             >
-                <FormControl size="small" sx={{ minWidth: { sm: 200 } }}>
-                    <InputLabel id="property-sort-label">Sort by</InputLabel>
-                    <Select
-                        labelId="property-sort-label"
-                        label="Sort by"
-                        value={sort ?? "default"}
-                        onChange={(event) => onSortChange(event.target.value)}
-                    >
-                        <MenuItem value="default">Default</MenuItem>
-                        <MenuItem value="price asc">Price: Low to High</MenuItem>
-                        <MenuItem value="price desc">Price: High to Low</MenuItem>
-                        <MenuItem value="date">Date Listed</MenuItem>
-                        <MenuItem value="sqft">Square Footage</MenuItem>
-                    </Select>
-                </FormControl>
+                <Box sx={{ display: "flex", gap: 1 }}>
+                    <FormControl size="small" sx={{ minWidth: { sm: 200 } }}>
+                        <InputLabel id="property-sort-label">Sort by</InputLabel>
+                        <Select
+                            labelId="property-sort-label"
+                            label="Sort by"
+                            value={sort}
+                            onChange={handleSortSelect}
+                        >
+                            {SORT_OPTIONS.map(({ value, label }) => (
+                                <MenuItem key={value} value={value}>{label}</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                    <Tooltip title={sortOrder === "ASC" ? "Low to High" : "High to Low"}>
+                        <span>
+                            <IconButton
+                                onClick={handleOrderToggle}
+                                disabled={sort === "default"}
+                                sx={{ border: 1, borderRadius: 2.5, height: 40, width: 40 }}
+                            >
+                                {sortOrder === "ASC" ? <ArrowDropUpIcon fontSize="large" /> : <ArrowDropDownIcon fontSize="large" />}
+                            </IconButton>
+                        </span>
+                    </Tooltip>
+                </Box>
 
                 <Box sx={{ display: "flex", gap: 1, justifyContent: "flex-end" }}>
-                    <Button variant="outlined" onClick={handleClear}>Clear</Button>
-                    <Button variant="contained" type="submit">Search</Button>
+                    <Button variant="outlined" onClick={handleClear} sx={{ fontWeight: 'bold' }}>Clear</Button>
+                    <Button variant="contained" type="submit" sx={{ fontWeight: 'bold' }}>Search</Button>
                 </Box>
             </Box>
         </Box>
