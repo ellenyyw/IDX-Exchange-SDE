@@ -1,21 +1,34 @@
 import { useState, useEffect } from 'react';
 import { getProperty } from "../api/client";
-import PropertyCard from "./PropertyCard";
-import PropertyFilters from "./PropertyFilters"
+import PropertyCard from "../components/PropertyCard";
+import PropertyFilters from "../components/PropertyFilters"
 import Grid from "@mui/material/Grid";
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Pagination from '@mui/material/Pagination';
 import Stack from '@mui/material/Stack';
-import ErrorBoundary from './ErrorBoundary';
+import ErrorBoundary from '../components/ErrorBoundary';
 
-const SORT_PARAMS = {
-    default: {},
-    "price asc": { sortBy: "L_SystemPrice", sortOrder: "ASC" },
-    "price desc": { sortBy: "L_SystemPrice", sortOrder: "DESC" },
-    date: { sortBy: "OnMarketDate", sortOrder: "DESC" },
-    sqft: { sortBy: "LM_Int2_3", sortOrder: "DESC" },
-    beds: { sortBy: "L_Keyword2", sortOrder: "DESC" },
+/* 
+    Advanced Feature: Sorting
+     - Lets users sort listings by price, beds, listing date, or square footage.
+     - Pick a field from the "Sort by" dropdown, then use the arrow button to flip
+       between ascending (low to high) and descending (high to low).
+     - Every field defaults to ascending, except listing date, which defaults to
+       descending so the newest listings appear first.
+ */
+const SORT_COLUMNS = {
+    price: "L_SystemPrice",
+    beds: "L_Keyword2",
+    date: "OnMarketDate",
+    sqft: "LM_Int2_3",
+};
+
+const DEFAULT_SORT_ORDER = {
+    price: "ASC",
+    beds: "ASC",
+    date: "DESC", // newest first
+    sqft: "ASC",
 };
 
 const PHOTO_INTERVAL = 5000;
@@ -40,6 +53,7 @@ export default function ListingsPage() {
     const [itemsPerPage] = useState(20);
     const [activeFilters, setActiveFilters] = useState({});
     const [sort, setSort] = useState("default");
+    const [sortOrder, setSortOrder] = useState("ASC");
     const totalPages = Math.ceil(total / itemsPerPage);
 
     useEffect(() => {
@@ -50,7 +64,7 @@ export default function ListingsPage() {
             try {
                 const data = await getProperty({
                     ...activeFilters,
-                    ...SORT_PARAMS[sort],
+                    ...(SORT_COLUMNS[sort] && { sortBy: SORT_COLUMNS[sort], sortOrder }),
                     limit: itemsPerPage,
                     offset: (currentPage - 1) * itemsPerPage,
                 });
@@ -64,7 +78,7 @@ export default function ListingsPage() {
         }
 
         fetchData();
-    }, [currentPage, itemsPerPage, activeFilters, sort]);
+    }, [currentPage, itemsPerPage, activeFilters, sort, sortOrder]);
 
     useEffect(() => {
         const photos = [...new Set(properties.map(getFirstPhoto).filter(Boolean))];
@@ -107,12 +121,24 @@ export default function ListingsPage() {
 
     const handleSearch = async (filters) => {
         setActiveFilters({ ...filters });
-        setSort("default");
         setCurrentPage(1);
     };
 
-    const handleSortChange = (sortOrder) => {
-        setSort(sortOrder);
+    const handleClear = () => {
+        setActiveFilters({});
+        setSort("default");
+        setSortOrder("ASC");
+        setCurrentPage(1);
+    };
+
+    const handleSortOrderChange = (sortOrder) => {
+        setSortOrder(sortOrder);
+        setCurrentPage(1);
+    };
+
+    const handleSortChange = (sortBy) => {
+        setSort(sortBy);
+        setSortOrder(DEFAULT_SORT_ORDER[sortBy]);
         setCurrentPage(1);
     };
 
@@ -123,6 +149,7 @@ export default function ListingsPage() {
 
     return (
         <div className="listing-page" style={{ marginLeft: 24, marginRight : 24, paddingBottom: 50 }}>
+            {/* Property Search */}
             <Box
                 component="section"
                 aria-labelledby="listings-title"
@@ -130,10 +157,9 @@ export default function ListingsPage() {
                     position: "relative",
                     isolation: "isolate",
                     overflow: "hidden",
-                    bgcolor: "#20342f",
-                    borderRadius: 3,
+                    borderRadius: 2.5,
                     px: { xs: 2, sm: 3, md: 4 },
-                    pt: { xs: 4, md: 9 },
+                    pt: { xs: 16, md: 32 },
                     pb: { xs: 2, md: 4 },
                     mt: 3,
                     mb: 3,
@@ -172,11 +198,15 @@ export default function ListingsPage() {
                 </Typography>
                 <PropertyFilters
                     onSearch={handleSearch}
+                    onClear={handleClear}
                     sort={sort}
                     onSortChange={handleSortChange}
+                    sortOrder={sortOrder}
+                    onSortOrderChange={handleSortOrderChange}
                 />
             </Box>
-
+            
+            {/* Property Listings and Pagination */}
             <ErrorBoundary>
                 {loading ? (
                     <Box
@@ -242,6 +272,7 @@ export default function ListingsPage() {
                     </>
                 )}
 
+                {/* Pagination */}
                 {!loading && !error && totalPages > 1 && (
                     <Stack sx={{ mt: 5, alignItems: "center" }}>
                         <Pagination 

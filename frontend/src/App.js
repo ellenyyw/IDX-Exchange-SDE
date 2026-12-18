@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from "react-router";
-import ListingsPage from './components/ListingsPage';
-import PropertyDetailPage from './components/PropertyDetailPage';
+import ListingsPage from './pages/ListingsPage';
+import PropertyDetailPage from './pages/PropertyDetailPage';
 
 function App() {
   return (

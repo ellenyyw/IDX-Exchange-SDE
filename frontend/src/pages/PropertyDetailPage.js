@@ -4,8 +4,8 @@ import Typography from '@mui/material/Typography';
 import { useState, useEffect } from 'react';
 import { Link, useParams } from "react-router";
 import { getPropertyId, getOpenHouses } from "../api/client";
-import PropertyImageGallery from './PropertyImageGallery';
-import PropertyMap from './PropertyMap';
+import PropertyImageGallery from '../components/PropertyImageGallery';
+import PropertyMap from '../components/PropertyMap';
 
 function formatTime(time) {
     const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(time ?? "");
