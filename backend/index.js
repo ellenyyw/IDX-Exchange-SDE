@@ -31,9 +31,6 @@ const responseLogger = (req, res, next) => {
 
   res.on('finish', () => {
     const duration = Date.now() - start;
-    // console.log(
-    //         `${req.method} ${req.originalUrl} [${timestamp}] ${duration}ms`
-    //     );
   });
 
   next();

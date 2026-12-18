@@ -28,8 +28,9 @@ test("select filters", () => {
 
 test("clear filters", () => {
     const mockSearch = jest.fn();
+    const mockClear = jest.fn();
 
-    render(<PropertyFilters onSearch={mockSearch} />);
+    render(<PropertyFilters onSearch={mockSearch} onClear={mockClear} />);
 
     const cityInput = screen.getByLabelText("City");
 
@@ -40,5 +41,5 @@ test("clear filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 
     expect(cityInput.value).toBe("");
-    expect(mockSearch).toHaveBeenCalledWith({});
+    expect(mockClear).toHaveBeenCalledTimes(1);
 });
